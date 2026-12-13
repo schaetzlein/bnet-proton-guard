@@ -29,7 +29,7 @@
 
 set -uo pipefail
 
-VERSION=1.0
+VERSION=1.1
 KEEP=${BNET_GUARD_KEEP:-5}
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/bnet-proton-guard"
 CONF="$CONF_DIR/config"
@@ -65,7 +65,11 @@ log()   { _log "" "$*"; }
 ok()    { _log "$C_GRN" "$*"; }
 warn()  { _log "$C_YEL" "WARNING: $*"; }
 die()   { _log "$C_RED" "ERROR: $*"; exit 1; }
-notify() { command -v notify-send >/dev/null 2>&1 && notify-send -a bnet-proton-guard "Battle.net" "$*" || true; }
+notify() {
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -a bnet-proton-guard "Battle.net" "$*" || true
+  fi
+}
 interactive() { [[ $ASSUME_YES -eq 0 && -t 0 && -t 2 ]]; }
 
 ask_yn() {  # ask_yn "Question" default(y|n)
@@ -297,7 +301,8 @@ EOF
 
 do_setup() {
   local self target bindir="$HOME/.local/bin" state newest count regs
-  local installed="$bindir/bnet-proton-guard" question="Install the script to $(tilde "$bindir/bnet-proton-guard")?"
+  local installed="$bindir/bnet-proton-guard" question
+  question="Install the script to $(tilde "$installed")?"
   resolve_prefix setup || exit 1
   save_config
   echo "Prefix    $(tilde "$COMPAT")"

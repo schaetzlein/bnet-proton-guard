@@ -44,7 +44,7 @@ body:
     attributes:
       label: bnet-proton-guard version
       description: Output of `bnet-proton-guard --version`
-      placeholder: bnet-proton-guard 1.0
+      placeholder: bnet-proton-guard 1.1
   - type: textarea
     id: check
     attributes:
