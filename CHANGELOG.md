@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README: new step on adding Battle.net to Steam with Proton before running
   `--setup`, menu names matching the current Steam client, shorter overview
   and merged option tables.
+- README reordered for users: installation in four steps first, then what to
+  do when Battle.net doesn't start anymore, all commands, questions and
+  problems. Technical details and advanced options moved to the end.
 
 ### Added
 
