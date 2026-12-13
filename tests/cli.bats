@@ -76,3 +76,20 @@ load test_helper
   [[ $output == *"Script    ~/.local/bin/bnet-proton-guard (updated)"* ]]
   cmp "$GUARD" "$HOME/.local/bin/bnet-proton-guard"
 }
+
+@test "a log larger than 100 KB is cut to its last 1000 lines" {
+  mkdir -p "$DATA_DIR"
+  for i in $(seq 1 3000); do printf '2025-01-01 00:00:00 old line %s with some padding text\n' "$i"; done >"$DATA_DIR/bnet-proton-guard.log"
+  run "$GUARD" --prefix "$COMPAT" --check
+  [ "$status" -eq 0 ]
+  [ "$(wc -l <"$DATA_DIR/bnet-proton-guard.log")" -eq 1000 ]
+  grep -q "old line 3000 " "$DATA_DIR/bnet-proton-guard.log"
+  [ "$(grep -c "old line 2000 " "$DATA_DIR/bnet-proton-guard.log")" -eq 0 ]
+}
+
+@test "a small log is left alone" {
+  mkdir -p "$DATA_DIR"
+  printf 'line 1\nline 2\n' >"$DATA_DIR/bnet-proton-guard.log"
+  run "$GUARD" --prefix "$COMPAT" --check
+  [ "$(head -n1 "$DATA_DIR/bnet-proton-guard.log")" = "line 1" ]
+}

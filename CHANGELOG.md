@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Every launch from Steam writes a `Launch from Steam: …` line to the log, so
   you can see that the launch option works.
+- The log is kept small: past 100 KB only the last 1000 lines are kept.
 
 ### Removed
 

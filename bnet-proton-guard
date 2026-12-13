@@ -47,6 +47,10 @@ _old_data="${XDG_DATA_HOME:-$HOME/.local/share}/bnet-guard"
 
 mkdir -p "$DATA_DIR"
 LOG="$DATA_DIR/bnet-proton-guard.log"
+# keep the log small: past 100 KB, only the last 1000 lines are kept
+if [[ -f $LOG ]] && (( $(wc -c <"$LOG") > 102400 )); then
+  tail -n 1000 "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+fi
 
 # ---------- helpers ----------------------------------------------------------
 

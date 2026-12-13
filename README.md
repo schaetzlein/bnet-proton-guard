@@ -195,7 +195,7 @@ backups. `--rebuild` never deletes the old prefix, but moves it aside to
 |---|---|
 | `~/.config/bnet-proton-guard/config` | The chosen prefix |
 | `~/.local/share/bnet-proton-guard/<id>/` | Registry backups and `broken-*` folders |
-| `~/.local/share/bnet-proton-guard/bnet-proton-guard.log` | Log of everything the script did |
+| `~/.local/share/bnet-proton-guard/bnet-proton-guard.log` | Log of everything the script did (past 100 KB only the last 1000 lines are kept) |
 
 `XDG_CONFIG_HOME` and `XDG_DATA_HOME` are respected. Settings and backups from
 the old name `bnet-guard` are moved over automatically.
