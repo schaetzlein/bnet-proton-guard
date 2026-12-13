@@ -64,5 +64,5 @@ body:
     id: guardlog
     attributes:
       label: bnet-proton-guard log (optional)
-      description: Last lines of `~/.local/share/bnet-proton-guard/bnet-proton-guard.log`
+      description: Last lines of `~/.local/share/bnet-proton-guard/bnet-proton-guard.log`. Every launch from Steam adds a `Launch from Steam` line, so it also shows whether the launch option works.
       render: text

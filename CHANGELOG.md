@@ -9,8 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `--setup` now shows all three values for the Steam shortcut (Target,
+  Start In and Launch Options) with the field names Steam uses, and
+  recommends renaming the shortcut and turning off the Steam Overlay.
+- `--setup` output is shorter and easier to read: one status block with
+  short `~` paths, the registry on one line when it is OK, and a clear block
+  for Steam.
+- `--setup` can be run again safely: an identical installed copy is not
+  reinstalled, an older one is updated after asking.
 - README rewritten to be easier to follow for beginners, with example output,
   a section on which files the script changes and how to undo a repair.
+- README: new step on adding Battle.net to Steam with Proton before running
+  `--setup`, menu names matching the current Steam client, shorter overview
+  and merged option tables.
+
+### Added
+
+- Every launch from Steam writes a `Launch from Steam: …` line to the log, so
+  you can see that the launch option works.
 
 ### Removed
 

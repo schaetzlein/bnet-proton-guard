@@ -20,6 +20,16 @@ EOF2
   [ "$status" -eq 42 ]
   [ "$(cat "$GAME_LOG")" = "<waitforexitandrun><arg with spaces>" ]
   [ "$(backup_count)" -eq 1 ]
+  grep -q "Launch from Steam: registry OK ($COMPAT)" "$DATA_DIR/bnet-proton-guard.log"
+}
+
+@test "wrapper logs every launch, also when the registry is unchanged" {
+  make_game
+  STEAM_COMPAT_DATA_PATH=$COMPAT run "$GUARD" "$GAME"
+  STEAM_COMPAT_DATA_PATH=$COMPAT run "$GUARD" "$GAME"
+  [ "$status" -eq 42 ]
+  [ "$(backup_count)" -eq 1 ]
+  [ "$(grep -c "Launch from Steam: registry OK" "$DATA_DIR/bnet-proton-guard.log")" -eq 2 ]
 }
 
 @test "wrapper restores a broken registry automatically" {
@@ -67,4 +77,11 @@ EOF2
   [ "$status" -eq 42 ]
   [ "$(backup_count)" -eq 0 ]
   [ ! -e "$NOTIFY_LOG" ]
+}
+
+@test "wrapper logs a launch without a known prefix" {
+  make_game
+  run "$GUARD" "$GAME"
+  [ "$status" -eq 42 ]
+  grep -q "Launch from Steam: no prefix or registry found yet" "$DATA_DIR/bnet-proton-guard.log"
 }

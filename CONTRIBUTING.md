@@ -4,8 +4,9 @@ Thanks for helping to keep Battle.net running on Linux!
 
 ## Reporting problems
 
-Open an issue with the bug report template. The output of `bnet-proton-guard --check`
-and an excerpt from a `PROTON_LOG=1` run help the most. Please remove personal data
+Open an issue with the bug report template. The output of `bnet-proton-guard --check`,
+the last lines of `~/.local/share/bnet-proton-guard/bnet-proton-guard.log` and an
+excerpt from a `PROTON_LOG=1` run help the most. Please remove personal data
 (user names in paths, account names) before posting.
 
 ## Development

@@ -39,6 +39,12 @@ load test_helper
   (. "$CONF_DIR/config"; [ "$BNET_PREFIX" = "$COMPAT" ])
   [ "$(backup_count)" -eq 1 ]
   [[ $output == *"$HOME/.local/bin/bnet-proton-guard %command%"* ]]
+  [[ $output == *"TARGET          \"$COMPAT/pfx/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe\""* ]]
+  [[ $output == *"START IN        \"$COMPAT/pfx/drive_c/Program Files (x86)/Battle.net/\""* ]]
+  [[ $output == *"Script    ~/.local/bin/bnet-proton-guard (installed)"* ]]
+  [[ $output == *"Registry  OK  system.reg · user.reg · userdef.reg"* ]]
+  [[ $output == *"(new backup created)"* ]]
+  [[ $output == *"Use the entry you installed Battle.net with. Don't add a new one"* ]]
 }
 
 @test "--setup offers to restore a broken registry" {
@@ -48,4 +54,25 @@ load test_helper
   [ "$status" -eq 0 ]
   [[ $output == *"Registry restored"* ]]
   cmp "$BACKUP_DIR/20250101-000000/system.reg" "$PFX/system.reg"
+}
+
+@test "--setup can run again and does not reinstall an identical copy" {
+  run "$GUARD" --yes --setup
+  [ "$status" -eq 0 ]
+  run "$GUARD" --yes --setup
+  [ "$status" -eq 0 ]
+  [[ $output == *"Script    ~/.local/bin/bnet-proton-guard (up to date)"* ]]
+  [[ $output == *"(no changes since the last one)"* ]]
+  [ "$(backup_count)" -eq 1 ]
+  [[ $output == *"$HOME/.local/bin/bnet-proton-guard %command%"* ]]
+}
+
+@test "--setup updates an older installed copy" {
+  mkdir -p "$HOME/.local/bin"
+  printf '#!/bin/sh\n# old version\n' >"$HOME/.local/bin/bnet-proton-guard"
+  chmod +x "$HOME/.local/bin/bnet-proton-guard"
+  run "$GUARD" --yes --setup
+  [ "$status" -eq 0 ]
+  [[ $output == *"Script    ~/.local/bin/bnet-proton-guard (updated)"* ]]
+  cmp "$GUARD" "$HOME/.local/bin/bnet-proton-guard"
 }

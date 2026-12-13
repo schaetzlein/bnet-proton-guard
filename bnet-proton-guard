@@ -10,7 +10,7 @@
 #   bnet-proton-guard --setup         interactive: find the prefix, install the script,
 #                              print the Steam launch option to use
 #
-# Steam launch option (Battle.net shortcut → Properties → Launch Options):
+# Steam launch option (Battle.net shortcut → Properties… → Shortcut → Launch Options):
 #   /full/path/to/bnet-proton-guard %command%
 #
 # Manual commands:
@@ -163,6 +163,8 @@ reg_ok() {
   grep -a -q -m1 '^#arch=win64' "$f"
 }
 
+tilde() { if [[ $1 == "$HOME"/* ]]; then printf "%s%s\n" "~" "${1#"$HOME"}"; else echo "$1"; fi; }
+
 dir_ok() { local d=$1 r; for r in "${REGS[@]}"; do reg_ok "$d/$r" || return 1; done; }
 
 backups() { find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '20*' 2>/dev/null | sort -r; }
@@ -290,26 +292,57 @@ EOF
 # ---------- setup -------------------------------------------------------------
 
 do_setup() {
-  local self target bindir="$HOME/.local/bin"
+  local self target bindir="$HOME/.local/bin" state newest count regs
+  local installed="$bindir/bnet-proton-guard" question="Install the script to $(tilde "$bindir/bnet-proton-guard")?"
   resolve_prefix setup || exit 1
   save_config
-  echo "Prefix:   $COMPAT"
-  echo "Settings: $CONF"
+  echo "Prefix    $(tilde "$COMPAT")"
+  echo "Settings  $(tilde "$CONF")"
 
   self=$(readlink -f "$0")
   target=$self
-  if [[ $self != "$bindir/bnet-proton-guard" ]] && ask_yn "Install the script to $bindir/bnet-proton-guard?" y; then
+  [[ -e $installed ]] && question="Update $(tilde "$installed") to this version?"
+  if [[ $self == "$installed" ]]; then
+    state="(installed)"
+  elif [[ -x $installed ]] && cmp -s "$self" "$installed"; then
+    target=$installed state="(up to date)"
+  elif ask_yn "$question" y; then
+    if [[ -e $installed ]]; then state="(updated)"; else state="(installed)"; fi
     mkdir -p "$bindir"
-    install -m 755 "$self" "$bindir/bnet-proton-guard"
-    target="$bindir/bnet-proton-guard"
-    ok "Installed: $target"
-    [[ :$PATH: == *":$bindir:"* ]] || warn "$bindir is not in your PATH yet (log out and in again on most distros)."
+    install -m 755 "$self" "$installed"
+    target=$installed
+    log "Installed: $target" 2>/dev/null
+  else
+    state="(not installed, using this copy)"
   fi
 
-  echo
-  if do_check; then
-    do_backup || true
+  echo "Script    $(tilde "$target") $state"
+  if [[ $target == "$installed" && :$PATH: != *":$bindir:"* ]]; then
+    warn "$bindir is not in your PATH yet (log out and in again on most distros)."
+  fi
+
+  if dir_ok "$PFX"; then
+    newest=$(backups | head -n1)
+    do_backup 2>/dev/null || true
+    printf -v regs '%s · ' "${REGS[@]}"
+    count="$(backups | wc -l) in $(tilde "$BACKUP_DIR")"
+    echo "Registry  ${C_GRN}OK${C_RST}  ${regs% · }"
+    if [[ $(backups | head -n1) != "$newest" ]]; then
+      echo "Backups   $count (new backup created)"
+    else
+      echo "Backups   $count (no changes since the last one)"
+    fi
   else
+    local r label="Registry"
+    for r in "${REGS[@]}"; do
+      if reg_ok "$PFX/$r"; then
+        echo "$label  ${C_GRN}OK${C_RST}      $r"
+      else
+        echo "$label  ${C_RED}BROKEN${C_RST}  $r"
+      fi
+      label="        "
+    done
+    echo "Backups   $(backups | wc -l) in $(tilde "$BACKUP_DIR")"
     echo
     warn "The registry is broken."
     if latest_good_backup >/dev/null && ask_yn "Restore the last good backup?" y; then
@@ -319,15 +352,22 @@ do_setup() {
     fi
   fi
 
+  local launcher="$COMPAT/$LAUNCHER_REL"
   cat <<EOF
 
-${C_BLD}Last step – in Steam:${C_RST}
-  Battle.net shortcut → Properties → Launch Options:
+${C_BLD}In Steam: Battle.net entry → Properties… → Shortcut${C_RST}
 
-    ${C_GRN}$target %command%${C_RST}
+  ${C_YEL}Use the entry you installed Battle.net with. Don't add a new one:
+  it would get a new, empty prefix without Battle.net.${C_RST}
 
-From now on the registry is backed up on every launch and restored
-automatically if a crash breaks it.
+  TARGET          ${C_GRN}"$launcher"${C_RST}
+  START IN        ${C_GRN}"${launcher%/*}/"${C_RST}
+  LAUNCH OPTIONS  ${C_GRN}$target %command%${C_RST}
+
+  Recommended: rename it to "Battle.net" and turn off
+  "Enable the Steam Overlay while in-game".
+
+${C_GRN}Done.${C_RST} The registry is now backed up on every launch and repaired after a crash.
 EOF
 }
 
@@ -336,8 +376,10 @@ EOF
 wrapper() {
   if resolve_prefix wrapper && [[ -e $PFX/system.reg ]]; then
     if dir_ok "$PFX"; then
+      log "Launch from Steam: registry OK ($COMPAT)" 2>/dev/null
       do_backup 2>/dev/null || true
     else
+      log "Launch from Steam: registry broken ($COMPAT)" 2>/dev/null
       warn "Registry broken – trying to restore."
       if do_restore; then
         notify "The registry was broken and has been restored from a backup."
@@ -345,6 +387,8 @@ wrapper() {
         notify "The registry is broken and there is no backup. Run in a terminal: bnet-proton-guard --rebuild"
       fi
     fi
+  else
+    log "Launch from Steam: no prefix or registry found yet, starting without a check" 2>/dev/null
   fi
   exec "$@"
 }
