@@ -73,3 +73,20 @@ prepare() {
   [[ $output == *"No Proton found"* ]]
   [ -d "$PFX" ]
 }
+
+@test "--rebuild tells where games from the old prefix are" {
+  prepare
+  run "$GUARD" --prefix "$COMPAT" --yes --rebuild
+  [ "$status" -eq 0 ]
+  [[ $output == *"Move their folders to the same place in $COMPAT/pfx/drive_c/"* ]]
+  [[ $output == *"you can delete: $COMPAT.bak-"* ]]
+}
+
+@test "--rebuild without an old prefix mentions no old folder" {
+  prepare
+  rm -rf "$COMPAT"
+  run "$GUARD" --prefix "$COMPAT" --yes --rebuild
+  [ "$status" -eq 0 ]
+  [[ $output != *"(nothing)"* ]]
+  [[ $output != *"you can delete"* ]]
+}

@@ -93,3 +93,30 @@ load test_helper
   run "$GUARD" --prefix "$COMPAT" --check
   [ "$(head -n1 "$DATA_DIR/bnet-proton-guard.log")" = "line 1" ]
 }
+
+@test "an unknown option fails with a clear message" {
+  run "$GUARD" --chek
+  [ "$status" -eq 1 ]
+  [[ $output == *"Unknown option: --chek"* ]]
+}
+
+@test "options work after the command too" {
+  mv "$COMPAT" "$T/elsewhere"
+  run "$GUARD" --check --prefix "$T/elsewhere"
+  [ "$status" -eq 0 ]
+  [[ $output == *"Prefix:  $T/elsewhere"$'\n'* ]]
+}
+
+@test "two commands at once are refused" {
+  run "$GUARD" --check --backup
+  [ "$status" -eq 1 ]
+  [[ $output == *"Only one command at a time"* ]]
+}
+
+@test "--setup does not say Done when the registry stays broken" {
+  nullbyte_reg "$PFX/system.reg"
+  # no backup, and the rebuild is declined because there is no setup file
+  run "$GUARD" --yes --setup
+  [ "$status" -eq 1 ]
+  [[ $output != *"Done."* ]]
+}

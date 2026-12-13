@@ -22,8 +22,9 @@ wine: '…/pfx' is a 32-bit installation, it cannot support 64-bit applications.
 bnet-proton-guard runs in front of Battle.net as its Steam launch option. On
 every start it:
 
-1. **checks** that all three registry files are complete, valid 64-bit Wine
-   registry files,
+1. **checks** that all three registry files look like valid 64-bit Wine
+   registry files (not empty, the right first line and the `#arch=win64`
+   line),
 2. **backs them up** if they are fine (the 5 newest copies are kept, unchanged
    states are skipped),
 3. **repairs them** if one is broken: it puts back the newest good backup,
@@ -54,25 +55,30 @@ backups. `--rebuild` never deletes the old prefix, but moves it aside to
 `XDG_CONFIG_HOME` and `XDG_DATA_HOME` are respected. Settings and backups from
 the old name `bnet-guard` are moved over automatically.
 
-**To undo a repair,** close Battle.net and copy the files back from the
-`broken-*` folder (or any other backup) into the prefix:
+**To go back to an older backup,** close Battle.net and copy its files into
+the prefix:
 
 ```bash
-cp ~/.local/share/bnet-proton-guard/<id>/broken-YYYYMMDD-HHMMSS/*.reg \
+cp ~/.local/share/bnet-proton-guard/<id>/YYYYMMDD-HHMMSS/*.reg \
    ~/.local/share/Steam/steamapps/compatdata/<id>/pfx/
 ```
 
+The `broken-*` folders are kept for a closer look or a bug report. Copying
+them back doesn't help: the script finds them broken on the next start and
+repairs them again.
+
 ## Advanced options
 
-Options go **before** the command:
+Options can go before or after the command:
 
 | Option / variable | What it does |
 |---|---|
-| `--prefix DIR` | Uses this prefix folder (`…/steamapps/compatdata/<id>`) instead of finding it |
+| `--prefix DIR` | Uses this prefix folder (`…/steamapps/compatdata/<id>`, or a plain Wine prefix) instead of the saved or found one |
 | `--yes`, `-y` | Never asks and takes the suggested answers |
 | `BNET_GUARD_KEEP=N` | Keeps `N` backups instead of 5 |
 | `NO_COLOR=1` | Turns off colors |
 
 Exit code `0` means everything worked, `1` means something went wrong (the
-message says what) or `--check` found a broken file. As a Steam launch option
-the script ends with Battle.net's own exit code.
+message says what), `--check` found a broken file or `--setup` could not
+repair it. As a Steam launch option the script ends with Battle.net's own
+exit code.

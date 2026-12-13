@@ -62,9 +62,9 @@ bash bnet-proton-guard --setup
 
 If the setup asks a question, press Enter to take the suggested answer.
 It finds Battle.net and makes the first backup. If the files are already
-broken, it offers a repair. It also copies itself to `~/.local/bin`,
-so you can delete the downloaded file afterwards. At the end it shows what
-to enter in Steam:
+broken, it offers a repair. It also copies itself to `~/.local/bin` (if you
+answer *Yes*, the default), so you can delete the downloaded file
+afterwards. At the end it shows what to enter in Steam:
 
 ```text
 In Steam: Battle.net entry → Properties… → Shortcut
@@ -134,6 +134,8 @@ in order:
    bnet-proton-guard --restore
    ```
 
+   This closes Battle.net and any game started from it first.
+
 3. **If `--restore` says "No valid backup available"** (for example because
    the crash happened before you installed this script), install Battle.net
    again:
@@ -143,23 +145,26 @@ in order:
    ```
 
    This needs `Battle.net-Setup.exe` in your Downloads folder. Your Steam
-   entry stays as it is, and the old folder is kept as a backup. Your games
-   are not deleted, but Battle.net has to find them again (see
+   entry stays as it is, and the old folder is kept as a backup. Games that
+   Battle.net installed into its default folder (`C:\Program Files (x86)`)
+   stay in that old folder, and Battle.net has to find all games again (see
    [My games are gone after `--rebuild`](docs/troubleshooting.md#my-games-are-gone-after---rebuild)).
    With Flatpak or Snap Steam, see
    [`--rebuild` with Flatpak or Snap Steam](docs/troubleshooting.md#--rebuild-with-flatpak-or-snap-steam)
    first.
 
-4. **If everything is `OK`,** the files are not the cause. Change the
-   launch options to
-   `PROTON_LOG=1 /home/you/.local/bin/bnet-proton-guard %command%`, start
-   Battle.net once and look at `~/steam-<id>.log` (`<id>` is the number at
-   the end of the prefix path that `--check` shows). If you can't find the
+4. **If everything is `OK`,** the files are not the cause. Put
+   `PROTON_LOG=1` and a space in front of the launch options, so they read
+   for example
+   `PROTON_LOG=1 /home/you/.local/bin/bnet-proton-guard %command%` (with
+   your own path from the setup). Start Battle.net once and look at the
+   newest `steam-*.log` file in your home folder. If you can't find the
    cause, look at [Questions and problems](docs/troubleshooting.md) or
    [open an issue](https://github.com/schaetzlein/bnet-proton-guard/issues).
 
-If Battle.net or its installer hangs, `bnet-proton-guard --kill` stops it.
-Other running games are left alone.
+If Battle.net or its installer hangs, `bnet-proton-guard --kill` stops it,
+together with any game started from it. Steam games outside Battle.net are
+left alone.
 
 If the terminal says `bnet-proton-guard: command not found`, log out and in
 again once, or type the full path instead: `~/.local/bin/bnet-proton-guard`.
@@ -173,9 +178,9 @@ repairs by hand:
 |---|---|
 | `bnet-proton-guard --setup` | Sets everything up, see [Installation](#installation) |
 | `bnet-proton-guard --check` | Checks the files and shows how many backups there are |
-| `bnet-proton-guard --backup` | Makes a backup now |
-| `bnet-proton-guard --restore` | Puts back the newest good backup |
-| `bnet-proton-guard --kill` | Stops a stuck Battle.net. Other games are left alone |
+| `bnet-proton-guard --backup` | Makes a backup now, unless nothing changed since the last one |
+| `bnet-proton-guard --restore` | Closes Battle.net and puts back the newest good backup |
+| `bnet-proton-guard --kill` | Stops a stuck Battle.net and the games started from it |
 | `bnet-proton-guard --rebuild [Setup.exe]` | Installs Battle.net again when there is no backup. Keeps the Steam entry and the old folder |
 | `bnet-proton-guard --version` | Shows the version |
 | `bnet-proton-guard --help` | Shows a short help text |

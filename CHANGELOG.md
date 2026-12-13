@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- Unknown options such as a mistyped `--chek` now fail with a clear message
+  instead of being run as a program.
+- Options also work after the command, e.g. `--check --prefix DIR`.
+- `--check`, `--backup`, `--restore` and `--kill` work on plain Wine prefixes
+  without a `pfx` folder, as the docs said.
+- When the registry is still broken at the end, `--setup` now says
+  "Not done" and exits with `1` instead of saying "Done".
+- `--rebuild` explains that games installed inside the prefix stay in the old
+  folder and have to be moved before deleting it.
+
+### Changed
+
+- README and docs corrected: `--kill` and `--restore` also stop games started
+  from Battle.net, how to switch between several Battle.net entries, where to
+  find the Proton log, and how to go back to an older backup.
+
 ## 1.1 - 2026-12-13
 
 ### Changed
@@ -17,20 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for Steam.
 - `--setup` can be run again safely: an identical installed copy is not
   reinstalled, an older one is updated after asking.
-- README rewritten to be easier to follow for beginners, with example output,
-  a section on which files the script changes and how to undo a repair.
-- README: new step on adding Battle.net to Steam with Proton before running
-  `--setup`, menu names matching the current Steam client, shorter overview
-  and merged option tables.
-- README reordered for users: installation in four steps first, then what to
-  do when Battle.net doesn't start anymore, all commands, questions and
-  problems. Technical details and advanced options moved to the end.
-- README shortened: questions and problems moved to `docs/troubleshooting.md`,
-  background, changed files and advanced options to `docs/how-it-works.md`,
-  developer notes to `CONTRIBUTING.md`. GE-Proton Pilot gets a tip box in
-  step 1, where you pick a Proton version. The note on older Steam versions and
-  `notify-send` in the requirements are gone; the latter is explained in
-  `docs/how-it-works.md`.
+- README rewritten for beginners: installation in four steps (including
+  adding Battle.net to Steam with Proton), then what to do when Battle.net
+  doesn't start anymore and all commands. Questions and problems moved to
+  `docs/troubleshooting.md`, background, changed files and advanced options
+  to `docs/how-it-works.md`, developer notes to `CONTRIBUTING.md`.
+  GE-Proton Pilot gets a tip box in step 1.
 
 ### Added
 

@@ -76,3 +76,12 @@ load test_helper
   [ "$status" -eq 1 ]
   [[ $output == *"No Battle.net prefix found"* ]]
 }
+
+@test "--check works on a plain Wine prefix without a pfx folder" {
+  w="$T/wine-prefix"
+  mkdir -p "$w/drive_c"
+  for r in system.reg user.reg userdef.reg; do good_reg "$w/$r" "$r"; done
+  run "$GUARD" --prefix "$w" --check
+  [ "$status" -eq 0 ]
+  [[ $output != *"BROKEN"* ]]
+}

@@ -21,8 +21,8 @@
 #   bnet-proton-guard --rebuild [Setup.exe]   recreate the prefix and reinstall
 #                                      Battle.net (Steam shortcut stays as is)
 #
-# Options:
-#   --prefix DIR   use this compatdata folder (…/steamapps/compatdata/<id>)
+# Options (before or after the command):
+#   --prefix DIR   use this compatdata folder (…/steamapps/compatdata/<id>) or Wine prefix
 #   --yes          never ask, take the default answers
 #
 # Settings: ~/.config/bnet-proton-guard/config   Backups: ~/.local/share/bnet-proton-guard/
@@ -152,6 +152,8 @@ then run 'bnet-proton-guard --setup' again."
   fi
   COMPAT=${COMPAT%/}
   PFX="$COMPAT/pfx"
+  # a plain Wine prefix (Lutris, Heroic, wine) has the registry directly inside
+  [[ ! -d $PFX && -f $COMPAT/system.reg ]] && PFX=$COMPAT
   STEAM_ROOT=${STEAM_COMPAT_CLIENT_INSTALL_PATH:-${COMPAT%/steamapps/compatdata/*}}
   BACKUP_DIR="$DATA_DIR/$(basename "$COMPAT")"
   mkdir -p "$BACKUP_DIR"
@@ -268,7 +270,8 @@ do_rebuild() {
   proton=$(pick "Which Proton should be used? (use the same one as in Steam)" "${protons[@]}") || exit 1
 
   echo "This will move $COMPAT aside and install Battle.net fresh."
-  echo "Installed games outside the prefix (e.g. under Z:\\…) are not touched."
+  echo "Games installed inside the prefix (under C:\\…) move along with it."
+  echo "Games outside the prefix (e.g. under Z:\\…) are not touched."
   ask_yn "Continue?" y || exit 1
 
   do_kill
@@ -288,13 +291,24 @@ do_rebuild() {
   cat >&2 <<EOF
 
 ${C_BLD}Next steps:${C_RST}
+EOF
+  if [[ $old != "(nothing)" ]]; then
+    cat >&2 <<EOF
+  First: games that were installed inside the old prefix (under C:\\) are still in
+     $old/pfx/drive_c/
+     Move their folders to the same place in $COMPAT/pfx/drive_c/
+EOF
+  fi
+  cat >&2 <<EOF
   1. Start Battle.net from Steam (shortcut and target stay unchanged).
   2. Log in. For already installed games open the game's own page in Battle.net
      and click "Locate the game" below the Install button (the "Scan for games"
      dialog on the home page often finds nothing under Wine). Linux paths are
      reachable via drive Z:, e.g. Z:\\home\\you\\Games\\World of Warcraft.
-  3. When everything works you can delete: $old
 EOF
+  if [[ $old != "(nothing)" ]]; then
+    echo "  3. When everything works and no game is left in it, you can delete: $old" >&2
+  fi
 }
 
 # ---------- setup -------------------------------------------------------------
@@ -361,7 +375,12 @@ do_setup() {
     fi
   fi
 
-  local launcher="$COMPAT/$LAUNCHER_REL"
+  local launcher="$COMPAT/$LAUNCHER_REL" result
+  if dir_ok "$PFX"; then
+    result="${C_GRN}Done.${C_RST} The registry is now backed up on every launch and repaired after a crash."
+  else
+    result="${C_RED}Not done:${C_RST} the registry is still broken. Run 'bnet-proton-guard --rebuild'."
+  fi
   cat <<EOF
 
 ${C_BLD}In Steam: Battle.net entry → Properties… → Shortcut${C_RST}
@@ -376,8 +395,9 @@ ${C_BLD}In Steam: Battle.net entry → Properties… → Shortcut${C_RST}
   Recommended: rename it to "Battle.net" and turn off
   "Enable the Steam Overlay while in-game".
 
-${C_GRN}Done.${C_RST} The registry is now backed up on every launch and repaired after a crash.
+$result
 EOF
+  dir_ok "$PFX"
 }
 
 # ---------- wrapper (Steam launch option) -------------------------------------
@@ -404,16 +424,23 @@ wrapper() {
 
 # ---------- main --------------------------------------------------------------
 
-ACTION=""
+ACTION="" SETUP_EXE=""
 while (( $# )); do
   case $1 in
     --prefix)  (( $# >= 2 )) || die "--prefix needs a directory"; COMPAT=$2; shift 2 ;;
     --prefix=*) COMPAT=${1#*=}; shift ;;
     --yes|-y)  ASSUME_YES=1; shift ;;
-    --setup|--check|--backup|--restore|--kill|--rebuild) ACTION=$1; shift; break ;;
+    --setup|--check|--backup|--restore|--kill|--rebuild)
+      [[ -z $ACTION ]] || die "Only one command at a time ($ACTION and $1)."
+      ACTION=$1; shift ;;
     -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     --version) echo "bnet-proton-guard $VERSION"; exit 0 ;;
-    *) break ;;
+    -*) die "Unknown option: $1 (see bnet-proton-guard --help)" ;;
+    *)
+      # without a command, the rest is the Steam command line (%command%)
+      [[ -n $ACTION ]] || break
+      [[ $ACTION == --rebuild && -z $SETUP_EXE ]] || die "Unexpected argument: $1"
+      SETUP_EXE=$1; shift ;;
   esac
 done
 
@@ -423,6 +450,6 @@ case $ACTION in
   --backup)  resolve_prefix && do_backup ;;
   --restore) resolve_prefix && { do_kill; do_restore; } ;;
   --kill)    resolve_prefix && do_kill ;;
-  --rebuild) resolve_prefix && do_rebuild "${1:-}" ;;
+  --rebuild) resolve_prefix && do_rebuild "$SETUP_EXE" ;;
   "")        if (( $# )); then wrapper "$@"; else sed -n '2,29p' "$0"; exit 0; fi ;;
 esac
