@@ -22,10 +22,8 @@ they are broken.
   > automated tests, not with a real Flatpak or Snap Steam. If something
   > doesn't work there, please
   > [open an issue](https://github.com/schaetzlein/bnet-proton-guard/issues).
-- Optional: `notify-send` for desktop notifications. Most desktops have it.
 
-Everything else (Bash and the usual command line tools) is part of every
-Linux system.
+Everything else the script needs is part of every Linux system.
 
 ## Installation
 
@@ -39,12 +37,14 @@ Skip this step if Battle.net already runs from Steam.
 3. Right-click the new entry → **Properties… → Compatibility**. Under
    **Select compatibility tool**, pick a Proton version by name, for example
    GE-Proton or Proton Experimental. Don't leave it on *Default*: the
-   default can change with Steam updates. (In older Steam versions, tick
-   *Force the use of a specific Steam Play compatibility tool* instead.)
-   No GE-Proton yet? [GE-Proton Pilot](https://github.com/schaetzlein/ge-proton-pilot)
-   installs it and keeps it up to date.
+   default can change with Steam updates.
 4. Click **Play** and install Battle.net. When the Battle.net login window
    appears, the installation is done. You can close it.
+
+> [!TIP]
+> **No GE-Proton yet?** [GE-Proton Pilot](https://github.com/schaetzlein/ge-proton-pilot)
+> installs it for you and keeps it up to date. It never removes a version
+> that Steam still uses, so Battle.net keeps working.
 
 The entry still starts the installer. Step 3 changes that.
 

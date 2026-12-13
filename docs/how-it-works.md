@@ -27,7 +27,9 @@ every start it:
 2. **backs them up** if they are fine (the 5 newest copies are kept, unchanged
    states are skipped),
 3. **repairs them** if one is broken: it puts back the newest good backup,
-   keeps the broken files and shows a desktop notification,
+   keeps the broken files and shows a desktop notification (with
+   `notify-send`, which almost every desktop has; without it, the repair
+   works the same, just without the notification),
 4. **starts Battle.net** as usual.
 
 It finds Steam (standard, Flatpak or Snap), your Battle.net prefix and your

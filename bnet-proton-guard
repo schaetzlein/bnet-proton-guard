@@ -141,7 +141,7 @@ resolve_prefix() {   # sets COMPAT, PFX, STEAM_ROOT, BACKUP_DIR
     mapfile -t found < <(find_prefixes)
     if (( ${#found[@]} == 0 )); then
       die "No Battle.net prefix found. Add Battle.net-Setup.exe to Steam as a non-Steam game,
-force a Proton version under Properties → Compatibility, install Battle.net once,
+pick a Proton version under Properties… → Compatibility, install Battle.net once,
 then run 'bnet-proton-guard --setup' again."
     fi
     COMPAT=$(pick "Several Battle.net prefixes found – which one?" "${found[@]}") || return 1

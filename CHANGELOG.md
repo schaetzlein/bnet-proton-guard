@@ -27,8 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   problems. Technical details and advanced options moved to the end.
 - README shortened: questions and problems moved to `docs/troubleshooting.md`,
   background, changed files and advanced options to `docs/how-it-works.md`,
-  developer notes to `CONTRIBUTING.md`. GE-Proton Pilot is mentioned where
-  you pick a Proton version.
+  developer notes to `CONTRIBUTING.md`. GE-Proton Pilot gets a tip box in
+  step 1, where you pick a Proton version. The note on older Steam versions and
+  `notify-send` in the requirements are gone; the latter is explained in
+  `docs/how-it-works.md`.
 
 ### Added
 
