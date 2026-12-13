@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README reordered for users: installation in four steps first, then what to
   do when Battle.net doesn't start anymore, all commands, questions and
   problems. Technical details and advanced options moved to the end.
+- README shortened: questions and problems moved to `docs/troubleshooting.md`,
+  background, changed files and advanced options to `docs/how-it-works.md`,
+  developer notes to `CONTRIBUTING.md`. GE-Proton Pilot is mentioned where
+  you pick a Proton version.
 
 ### Added
 
